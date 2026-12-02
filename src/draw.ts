@@ -81,20 +81,52 @@ export function parseHexColor(value: string): [number, number, number] | undefin
   return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
 }
 
-// window.visibleTextEditors includes both sides of an open diff; the right side is a file: editor.
+// Where marks show: a file with changes of its own shows them only on the current (right) side of
+// its diff, like the diff's green and red, and stays plain in a normal tab. A file without changes
+// has no diff, so it shows them in a normal tab.
 export function drawAll(): void {
+  const diffSides = findDiffSides();
   for (const editor of vscode.window.visibleTextEditors) {
-    drawEditor(editor);
+    drawEditor(editor, diffSides);
   }
 }
 
-function drawEditor(editor: vscode.TextEditor): void {
+// "column|path" for the current side of every diff in view. That side is an ordinary file: editor,
+// told apart from a normal tab of the same file by the tab showing in its group.
+function findDiffSides(): Set<string> {
+  const sides = new Set<string>();
+  for (const group of vscode.window.tabGroups.all) {
+    const input = group.activeTab?.input;
+    if (input instanceof vscode.TabInputTextDiff && input.modified.scheme === 'file') {
+      sides.add(`${group.viewColumn}|${input.modified.fsPath}`);
+    }
+  }
+  return sides;
+}
+
+function hasOwnChanges(filePath: string): boolean {
+  return state.filesByPath.has(filePath);
+}
+
+function isShownInDiff(filePath: string): boolean {
+  for (const side of findDiffSides()) {
+    if (side.endsWith(`|${filePath}`)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function drawEditor(editor: vscode.TextEditor, diffSides: Set<string>): void {
   if (!state.decorationTypes) {
     return;
   }
   const direct: vscode.Range[] = [];
   const indirect: vscode.Range[] = [];
-  const lines = editor.document.uri.scheme === 'file' ? state.marks.get(editor.document.uri.fsPath) : undefined;
+  const uri = editor.document.uri;
+  const shows =
+    uri.scheme === 'file' && (!hasOwnChanges(uri.fsPath) || diffSides.has(`${editor.viewColumn}|${uri.fsPath}`));
+  const lines = shows ? state.marks.get(uri.fsPath) : undefined;
   if (lines) {
     for (const [line, reasons] of lines) {
       if (line >= editor.document.lineCount) {
@@ -150,8 +182,14 @@ export function countMarkedLines(): MarkCounts {
 export const hoverProvider: vscode.HoverProvider = { provideHover };
 
 function provideHover(document: vscode.TextDocument, position: vscode.Position): vscode.Hover | undefined {
-  const reasons = state.ownHoverOff ? undefined : state.marks.get(document.uri.fsPath)?.get(position.line);
+  const filePath = document.uri.fsPath;
+  const reasons = state.ownHoverOff ? undefined : state.marks.get(filePath)?.get(position.line);
   if (!reasons || reasons.length === 0) {
+    return undefined;
+  }
+  // Same rule as the marks. The hover isn't told which editor it is in, so for a file with changes
+  // it shows while that file is open as a diff anywhere.
+  if (hasOwnChanges(filePath) && !isShownInDiff(filePath)) {
     return undefined;
   }
   const text = new vscode.MarkdownString();

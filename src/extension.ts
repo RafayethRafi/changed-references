@@ -60,6 +60,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<Change
     vscode.commands.registerCommand('changedReferences.openDiff', openDiff),
     vscode.workspace.onDidSaveTextDocument(handleSave),
     vscode.window.onDidChangeVisibleTextEditors(drawAll),
+    // Switching a group between a file's normal tab and its diff decides whether marks show.
+    vscode.window.tabGroups.onDidChangeTabs(drawAll),
+    vscode.window.tabGroups.onDidChangeTabGroups(drawAll),
     vscode.workspace.onDidChangeConfiguration(handleConfigurationChange),
     vscode.workspace.onDidChangeWorkspaceFolders(handleWorkspaceFoldersChange),
     vscode.window.onDidChangeActiveTextEditor(handleActiveEditorChange),

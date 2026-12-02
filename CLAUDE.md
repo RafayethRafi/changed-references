@@ -6,7 +6,7 @@ reason, in the same session.
 
 ## Status (2026-12-02)
 
-Version 0.3.0 is built (TypeScript, `src/`, compiled to `out/` with `npm run compile`). It has
+Version 0.3.1 is built (TypeScript, `src/`, compiled to `out/` with `npm run compile`). It has
 been run inside Cursor (cursorpyright) on a small FastAPI-style sample repo, and every expected
 line was marked with nothing extra, at every depth. It has also been run on a large Python
 backend (about 130 changed files). The code is on GitHub (see "Published" below).
@@ -25,7 +25,7 @@ backend (about 130 changed files). The code is on GitHub (see "Published" below)
 
 Try it: open this folder in VS Code or Cursor and press F5 (runs `.vscode/launch.json`), then
 open a Git repo with uncommitted changes in the new window. Or install the package:
-`npm run package`, then `cursor --install-extension changed-references-0.3.0.vsix --force`.
+`npm run package`, then `cursor --install-extension changed-references-0.3.1.vsix --force`.
 Logs: Output panel → "Changed References".
 
 ## The problem
@@ -53,7 +53,8 @@ change itself but uses a function, class, constant or schema that did change on 
   this branch in `schemas.py`", with a link that opens that file's diff.
 - Ticks in the scrollbar (the overview ruler), beside the existing red and green ones.
 - A mark in the margin (gutter) on the same lines.
-- Works on the right-hand (current) side of a diff and in a normal editor tab.
+- Works on the right-hand (current) side of a diff. A file with changes of its own is marked only
+  there; a file without changes (no diff to open) is marked in a normal editor tab.
 - Works in VS Code and in Cursor (Cursor runs VS Code extensions).
 - Runs entirely on the user's machine: no AI calls, no cloud, no telemetry.
 
@@ -215,6 +216,14 @@ Made while building 0.1.0:
   Each lookup also remembers, per use, the definitions that line sits in, so a reused lookup needs
   nothing from the language support. An untracked file counts as changed when its size or
   modification time changes.
+- **Marks only in the diff for changed files** (0.3.1, 2026-12-03; the user asked for it): a
+  file with changes of its own shows marks, hover and ticks only on the current side of its diff,
+  like the diff's green and red, and stays plain when opened as a normal tab (e.g. from the
+  Explorer). A file without changes has no diff, so it is still marked in a normal tab (the user
+  chose this over opening it as a same-on-both-sides diff, or not marking it at all). A diff's
+  current side is an ordinary `file:` editor, so it is told apart by the tab showing in its group
+  (`TabInputTextDiff`). The hover can't tell which editor it is in, so for a changed file it shows
+  while that file is open as a diff anywhere.
 - **Work is saved to disk** (since 0.3.0, 2026-12-02; the user found every window reload took
   minutes). After each run, step 2's answers, the lookups and each file's diff text go to
   `saved-work.json` in the extension's per-workspace storage, and are loaded at start-up under the

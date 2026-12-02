@@ -7,8 +7,9 @@ can stay exactly the same and still behave differently, because a function, clas
 schema it uses was changed somewhere else. The diff shows that line plain, and nothing hints that
 it is now affected.
 
-Changed References marks those lines with a third colour, in the normal editor and on the
-current side of the diff view.
+Changed References marks those lines with a third colour on the current side of the diff view,
+next to the diff's own green and red. A file with no changes of its own has no diff, so its marked
+lines show in the normal editor.
 
 ```python
 # schemas.py — you changed this class
@@ -87,3 +88,5 @@ window takes seconds.
 - Users of a deleted top-level definition are found by searching for its name, and the editor
   checks each match. The hover says "matched by name" for these.
 - The left (old) side of a diff is not marked.
+- A file that has changes of its own shows its marks only in its diff. Opened as a normal tab
+  (from the Explorer, say), it stays plain.
