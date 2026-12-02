@@ -136,8 +136,10 @@ Worth installing Impact Tree and CodeLayers briefly to confirm neither marks cal
   the public repo https://github.com/RafayethRafi/changed-references. No licence, as the user
   chose, so the code is all rights reserved (`"license": "UNLICENSED"`, packaged with
   `--skip-license`). The user pushes the code themselves. Publish with `npm run package`, then
-  `npm run publish:vscode` and `npm run publish:openvsx`. Icon: `images/icon.png`, drawn as an SVG
-  and rendered with `qlmanage`. README.md is the store page and uses a neutral example.
+  `npm run publish:vscode` and `npm run publish:openvsx`. Icon: `images/icon.png`, 128×128, made
+  from the user's own logo (`images/Curved Arrow Code List Icon.png`, 1254×1254) with its white
+  corners made transparent so it sits cleanly on dark backgrounds; the original is left out of
+  the package (`.vscodeignore`). README.md is the store page and uses a neutral example.
 - **Python first.** The motivating codebase is Python. The steps above are language-neutral, so
   other languages work wherever the editor's language support answers the same lookups.
 - **Every level, as deep as it goes** (decided 2026-12-02, replacing "direct users only"; the
