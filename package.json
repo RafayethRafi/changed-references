@@ -1,0 +1,159 @@
+{
+  "name": "changed-references",
+  "displayName": "Changed References",
+  "description": "Marks unchanged lines that use a function, class, constant or schema that changed in your uncommitted work.",
+  "version": "0.3.0",
+  "publisher": "rafayethrafi",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#1C1A27",
+    "theme": "dark"
+  },
+  "private": true,
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RafayethRafi/changed-references.git"
+  },
+  "homepage": "https://github.com/RafayethRafi/changed-references#readme",
+  "bugs": {
+    "url": "https://github.com/RafayethRafi/changed-references/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "git",
+    "diff",
+    "uncommitted",
+    "references",
+    "impact",
+    "code review",
+    "callers",
+    "blast radius"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "changedReferences.refresh",
+        "title": "Refresh (look everything up again)",
+        "category": "Changed References",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "changedReferences.toggle",
+        "title": "Turn Marks On or Off",
+        "category": "Changed References"
+      },
+      {
+        "command": "changedReferences.chooseColor",
+        "title": "Choose Colour",
+        "category": "Changed References"
+      },
+      {
+        "command": "changedReferences.openDiff",
+        "title": "Open Diff",
+        "category": "Changed References"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "changedReferences.openDiff",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "changedReferences.refresh",
+          "when": "view == changedReferences.affected",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Changed References",
+      "properties": {
+        "changedReferences.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mark lines that use something changed in your uncommitted work."
+        },
+        "changedReferences.color": {
+          "type": "string",
+          "enum": [
+            "violet",
+            "cyan",
+            "pink",
+            "teal",
+            "amber",
+            "custom"
+          ],
+          "enumItemLabels": [
+            "Violet",
+            "Cyan",
+            "Pink",
+            "Teal",
+            "Amber",
+            "Custom"
+          ],
+          "enumDescriptions": [
+            "#A78BFA",
+            "#22D3EE",
+            "#F472B6",
+            "#2DD4BF",
+            "#FFB000",
+            "The colour in Changed References: Custom Color"
+          ],
+          "default": "violet",
+          "markdownDescription": "Colour of the marks: the gutter dot, the scrollbar tick and, faded, the line background. Choose **Custom** to use `#changedReferences.customColor#`. Also available as the command **Changed References: Choose Colour**."
+        },
+        "changedReferences.customColor": {
+          "type": "string",
+          "default": "#A78BFA",
+          "format": "color-hex",
+          "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$",
+          "patternErrorMessage": "Use a hex colour such as #A78BFA.",
+          "markdownDescription": "The colour used when `#changedReferences.color#` is **Custom**, as a hex code (e.g. `#A78BFA`). In settings.json the editor shows a colour picker next to it."
+        },
+        "changedReferences.backgroundOpacity": {
+          "type": "number",
+          "default": 0.3,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How strong the line background is, from 0 (none) to 1 (solid). Lines further down a chain get two thirds of it."
+        }
+      }
+    },
+    "views": {
+      "scm": [
+        {
+          "id": "changedReferences.affected",
+          "name": "Changed References"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package --skip-license",
+    "publish:vscode": "vsce publish --skip-license --packagePath changed-references-$npm_package_version.vsix",
+    "publish:openvsx": "ovsx publish --packagePath changed-references-$npm_package_version.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "1.85.0",
+    "@vscode/vsce": "^3.0.0",
+    "ovsx": "^1.4.0",
+    "typescript": "^5.6.0"
+  }
+}
